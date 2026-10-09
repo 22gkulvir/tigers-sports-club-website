@@ -55,64 +55,13 @@
     <!-- Video Section (Live/YouTube) -->
     <section class="video-section">
       <div class="container">
-        <h2>Watch Live & Highlights</h2>
+        <h2>Match Videos & Highlights</h2>
 
-        <!-- Live Stream -->
-        <div class="video-container">
-          <h3 class="video-title">🎬 Live Stream - Dallas Kabaddi Cup 2026</h3>
-          <div v-if="liveVideoId" class="youtube-embed">
-            <iframe
-              width="100%"
-              height="500"
-              :src="`https://www.youtube.com/embed/${liveVideoId}?autoplay=0&rel=0`"
-              title="Dallas Kabaddi Cup 2026 - Live Stream"
-              frameborder="0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowfullscreen>
-            </iframe>
-          </div>
-          <div v-else class="live-placeholder">
-            <div class="placeholder-content">
-              <h4>Live Stream Coming Soon</h4>
-              <p>Saturday, September 26, 2026 at 12:00 PM</p>
-
-              <!-- Countdown Timer -->
-              <div class="countdown-container">
-                <div class="countdown-header">
-                  <p class="countdown-title">Kabaddi Kabaddi in...</p>
-                </div>
-                <div class="countdown-timer">
-                  <div class="countdown-item">
-                    <div class="countdown-value">{{ countdown.days }}</div>
-                    <div class="countdown-label">Days</div>
-                  </div>
-                  <div class="countdown-separator">:</div>
-                  <div class="countdown-item">
-                    <div class="countdown-value">{{ String(countdown.hours).padStart(2, '0') }}</div>
-                    <div class="countdown-label">Hours</div>
-                  </div>
-                  <div class="countdown-separator">:</div>
-                  <div class="countdown-item">
-                    <div class="countdown-value">{{ String(countdown.minutes).padStart(2, '0') }}</div>
-                    <div class="countdown-label">Minutes</div>
-                  </div>
-                  <div class="countdown-separator">:</div>
-                  <div class="countdown-item">
-                    <div class="countdown-value">{{ String(countdown.seconds).padStart(2, '0') }}</div>
-                    <div class="countdown-label">Seconds</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <p v-if="liveVideoId" class="video-info">Watch live matches of Dallas Kabaddi Cup 2026. Event Date: Saturday, September 26, 2026</p>
-        </div>
-
-        <!-- Past Matches -->
-        <div class="video-container">
-          <h3 class="video-title">📹 Past Matches & Highlights</h3>
+        <!-- Past events, newest year first -->
+        <div v-for="event in pastEvents" :key="event.year" class="video-container">
+          <h3 class="video-title">🏆 {{ event.year }}</h3>
           <div class="video-grid">
-            <div v-for="match in pastMatches" :key="match.id" class="past-match-card">
+            <div v-for="match in event.matches" :key="match.id" class="past-match-card">
               <div v-if="match.videoId" class="youtube-embed-small">
                 <iframe
                   width="100%"
@@ -120,6 +69,7 @@
                   :src="`https://www.youtube.com/embed/${match.videoId}?autoplay=0&rel=0`"
                   :title="match.title"
                   frameborder="0"
+                  loading="lazy"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowfullscreen>
                 </iframe>
@@ -169,6 +119,7 @@
 import { ref, onMounted, onUnmounted } from 'vue'
 
 // Import images from assets
+import heroThanks from '@/assets/images/hero/hero-thanks.jpg'
 import hero1 from '@/assets/images/hero/hero-1.jpg'
 import hero2 from '@/assets/images/hero/hero-2.jpg'
 import hero3 from '@/assets/images/hero/hero-3.jpg'
@@ -176,9 +127,10 @@ import hero3 from '@/assets/images/hero/hero-3.jpg'
 // Hero carousel
 const currentHeroIndex = ref(0)
 const heroImages = ref([
+  heroThanks,
+  hero3,
   hero1,
-  hero2,
-  hero3
+  hero2
 ])
 
 let autoAdvanceInterval = null
@@ -213,63 +165,43 @@ const resetAutoAdvance = () => {
 
 onMounted(() => {
   startAutoAdvance()
-  updateCountdown()
-  countdownInterval = setInterval(updateCountdown, 1000)
 })
 
 onUnmounted(() => {
   if (autoAdvanceInterval) {
     clearInterval(autoAdvanceInterval)
   }
-  if (countdownInterval) {
-    clearInterval(countdownInterval)
-  }
 })
 
-// Countdown Timer
-const eventDate = new Date('2026-09-26T12:00:00').getTime()
-const countdown = ref({
-  days: 0,
-  hours: 0,
-  minutes: 0,
-  seconds: 0
-})
-
-let countdownInterval = null
-
-const updateCountdown = () => {
-  const now = new Date().getTime()
-  const timeRemaining = eventDate - now
-
-  if (timeRemaining > 0) {
-    countdown.value.days = Math.floor(timeRemaining / (1000 * 60 * 60 * 24))
-    countdown.value.hours = Math.floor((timeRemaining % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))
-    countdown.value.minutes = Math.floor((timeRemaining % (1000 * 60 * 60)) / (1000 * 60))
-    countdown.value.seconds = Math.floor((timeRemaining % (1000 * 60)) / 1000)
-  } else {
-    countdown.value = { days: 0, hours: 0, minutes: 0, seconds: 0 }
-    if (countdownInterval) clearInterval(countdownInterval)
-  }
-}
-
-// YouTube Videos
-// Live video ID - set this on event day with the 2026 live stream link
-// From https://www.youtube.com/live/9CU9igAW_aA — clear this back to '' after the event
-const liveVideoId = ref('9CU9igAW_aA')
-
-// Past matches - add previous year's tournament video and highlights
-const pastMatches = ref([
+// Tournament videos, newest year first. Add a new entry at the top each year.
+const pastEvents = ref([
   {
-    id: 1,
-    title: 'Dallas Kabaddi Cup 2025',
-    description: 'Highlights from last year\'s tournament - Previous Year Event',
-    videoId: 'Ibe9oQ2_19M' // From: https://www.youtube.com/live/Ibe9oQ2_19M
+    year: 2026,
+    matches: [
+      {
+        id: 1,
+        title: 'Dallas Kabaddi Cup 2026',
+        description: 'Full tournament - Dallas Kabaddi Cup 2026',
+        videoId: '9CU9igAW_aA' // From: https://www.youtube.com/live/9CU9igAW_aA
+      }
+    ]
   },
   {
-    id: 2,
-    title: 'Championship Match - 2025 Finals',
-    description: 'Final Match highlights - Dallas Kabaddi Cup 2025',
-    videoId: 'BwJFcF_5mpg' // From: https://www.youtube.com/live/BwJFcF_5mpg
+    year: 2025,
+    matches: [
+      {
+        id: 1,
+        title: 'Dallas Kabaddi Cup 2025',
+        description: 'Highlights from last year\'s tournament - Previous Year Event',
+        videoId: 'Ibe9oQ2_19M' // From: https://www.youtube.com/live/Ibe9oQ2_19M
+      },
+      {
+        id: 2,
+        title: 'Championship Match - 2025 Finals',
+        description: 'Final Match highlights - Dallas Kabaddi Cup 2025',
+        videoId: 'BwJFcF_5mpg' // From: https://www.youtube.com/live/BwJFcF_5mpg
+      }
+    ]
   }
 ])
 
@@ -556,75 +488,7 @@ const formatDate = (date) => {
   gap: var(--spacing-md);
 }
 
-.youtube-embed {
-  position: relative;
-  width: 100%;
-  padding-bottom: 56.25%; /* 16:9 aspect ratio */
-  height: 0;
-  overflow: hidden;
-  border-radius: var(--radius-lg);
-  background: var(--bg-primary);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
-  margin-bottom: var(--spacing-xl);
-}
-
-.youtube-embed iframe {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  border: none;
-  border-radius: var(--radius-lg);
-}
-
-.video-info {
-  color: var(--text-secondary);
-  font-size: 0.95rem;
-  line-height: 1.6;
-  padding: var(--spacing-lg);
-  background: var(--bg-secondary);
-  border-radius: var(--radius-lg);
-  border-left: 4px solid var(--color-primary-orange);
-  margin-bottom: var(--spacing-2xl);
-}
-
 /* Live Placeholder Styles */
-.live-placeholder {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 400px;
-  background: linear-gradient(135deg, var(--color-primary-dark) 0%, var(--color-black-light) 100%);
-  border-radius: var(--radius-lg);
-  padding: var(--spacing-3xl) var(--spacing-xl);
-  margin-bottom: var(--spacing-xl);
-}
-
-.placeholder-content {
-  text-align: center;
-  color: white;
-}
-
-.placeholder-content h4 {
-  font-size: 1.8rem;
-  margin-bottom: var(--spacing-md);
-  color: var(--color-primary-orange);
-  font-weight: 700;
-}
-
-.placeholder-content p {
-  font-size: 1rem;
-  line-height: 1.6;
-  color: rgba(255, 255, 255, 0.85);
-  margin-bottom: var(--spacing-md);
-}
-
-.countdown {
-  font-size: 0.9rem;
-  color: var(--color-primary-orange);
-  font-weight: 600;
-}
 
 /* Embedded Videos */
 .youtube-embed-small {
@@ -904,21 +768,6 @@ const formatDate = (date) => {
     gap: var(--spacing-sm);
   }
 
-  .live-placeholder {
-    min-height: 280px;
-    padding: var(--spacing-2xl) var(--spacing-lg);
-  }
-
-  .placeholder-content h4 {
-    font-size: 1.4rem;
-    margin-bottom: var(--spacing-sm);
-  }
-
-  .placeholder-content p {
-    font-size: 0.9rem;
-    margin-bottom: var(--spacing-sm);
-  }
-
   /* Announcements Compact */
   .announcements h2 {
     font-size: 1.6rem;
@@ -981,118 +830,11 @@ const formatDate = (date) => {
 }
 
 /* Countdown Timer Styles */
-.countdown-container {
-  background: linear-gradient(135deg, rgba(255, 140, 0, 0.1) 0%, rgba(255, 140, 0, 0.05) 100%);
-  border: 2px solid var(--color-primary-orange);
-  border-radius: var(--radius-lg);
-  padding: var(--spacing-2xl) var(--spacing-lg);
-  margin: var(--spacing-xl) 0;
-  text-align: center;
-}
-
-.countdown-header {
-  margin-bottom: var(--spacing-xl);
-}
-
-.countdown-title {
-  font-size: 1.3rem;
-  font-weight: 700;
-  color: var(--color-primary-orange);
-  margin: 0;
-  letter-spacing: 0.5px;
-}
-
-.countdown-timer {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: var(--spacing-lg);
-  flex-wrap: nowrap;
-}
-
-.countdown-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--spacing-sm);
-  min-width: 80px;
-}
-
-.countdown-value {
-  font-size: 2.5rem;
-  font-weight: 700;
-  color: var(--color-primary-orange);
-  line-height: 1;
-  font-family: 'Courier New', monospace;
-  letter-spacing: 2px;
-}
-
-.countdown-label {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 1px;
-}
-
-.countdown-separator {
-  font-size: 2rem;
-  font-weight: 700;
-  color: var(--color-primary-orange);
-  opacity: 0.6;
-  margin: 0 var(--spacing-sm);
-  line-height: 1;
-}
 
 @media (max-width: 768px) {
-  .countdown-container {
-    padding: var(--spacing-lg) var(--spacing-sm);
-    margin: var(--spacing-lg) 0;
-  }
-
-  .countdown-header {
-    margin-bottom: var(--spacing-lg);
-  }
-
-  .countdown-title {
-    font-size: 1.1rem;
-  }
-
-  .countdown-timer {
-    gap: 0;
-  }
 
   /* Let the four units share the row instead of forcing a fixed width that overflows */
-  .countdown-item {
-    flex: 1 1 0;
-    min-width: 0;
-  }
 
-  .countdown-value {
-    font-size: 1.75rem;
-    letter-spacing: 1px;
-  }
-
-  .countdown-label {
-    font-size: 0.65rem;
-    letter-spacing: 0.5px;
-  }
-
-  .countdown-separator {
-    font-size: 1.4rem;
-    margin: 0;
-    align-self: flex-start;
-    padding-top: 0.15em;
-  }
 }
 
-@media (max-width: 380px) {
-  .countdown-value {
-    font-size: 1.45rem;
-  }
-
-  .countdown-label {
-    font-size: 0.6rem;
-  }
-}
 </style>
