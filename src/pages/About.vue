@@ -73,12 +73,10 @@ import { ref } from 'vue'
 
 const founders = ref([
   { id: 1, name: 'Sarbjit Gill', role: 'Founder & Co-organizer', initials: 'SG', image: '/images/founders/Sarbjit Gill.jpeg', bio: 'One of the founding members of Tigers Sports Club Dallas, dedicated to promoting Kabaddi in the community.', phone: '469-222-4038' },
-  { id: 2, name: 'Rajveer AR', role: 'Founder & Co-organizer', initials: 'RA', image: '/images/founders/Rajveer Raju Arkansas.jpeg', bio: 'Passionate about sports and community engagement, instrumental in organizing tournaments and events.', phone: '501-256-4519' },
   { id: 3, name: 'Sandeep Kang', role: 'Founder & Co-organizer', initials: 'SK', image: '/images/founders/Sandeep Kang.jpeg', bio: 'Committed to making Tigers Sports Club a premier Kabaddi organization in Texas.', phone: '972-978-7622' },
   { id: 4, name: 'Gurmeet Singh Gholia', role: 'Founder & Co-organizer', initials: 'GS', image: '/images/founders/Gurmeet Gholia.jpeg', bio: 'Dedicated to promoting Kabaddi and building a strong sports community in Dallas.', phone: '214-455-2665' },
   { id: 5, name: 'Santokh Singh', role: 'Founder & Co-organizer', initials: 'SS', image: '/images/founders/Santokh Singh.jpeg', bio: 'Active in community sports development and tournament organization for Tigers Sports Club.', phone: '817-881-2128' },
   { id: 6, name: 'Hardeep Singh Gill', role: 'Founder & Co-organizer', initials: 'HG', image: '/images/founders/Hardeep Singh.jpeg', bio: 'Dedicated to fostering athletic excellence and community spirit through Kabaddi.', phone: '269-209-8369' },
-  { id: 7, name: 'Babbu Khera', role: 'Founder & Co-organizer', initials: 'BK', image: '/images/founders/Babbu Khera.jpeg', bio: 'Supporting the vision of promoting traditional sports and community values through Tigers Sports Club.', phone: '601-622-1011' },
   { id: 8, name: 'Kanwalpreet Ghuman', role: 'Founder & Co-organizer', initials: 'KG', image: '/images/founders/Kanwalpreet Ghuman.jpeg', bio: 'Supporting Tigers Sports Club in promoting Kabaddi and building a vibrant sports community.', phone: '602-777-0368' },
   { id: 9, name: 'Sukhchain Singh Dhaliwal', role: 'Founder & Co-organizer', initials: 'SD', image: '/images/founders/SukhchainDhaliwal.jpeg', bio: 'Passionate about community development and sports excellence in Dallas.', phone: '214-797-2168' },
   { id: 10, name: 'Balraj Sidhu', role: 'Founder & Co-organizer', initials: 'BS', image: '/images/founders/Babbi Sidhu.jpeg', bio: 'Committed to making Tigers Sports Club a successful and thriving organization.', phone: '214-448-4491' },
@@ -245,7 +243,7 @@ const founders = ref([
     font-size: 1.5rem;
   }
 
-  /* Two compact columns instead of 13 full-width cards, which ran to roughly
+  /* Two compact columns instead of 11 full-width cards, which ran to roughly
      eight screens of scrolling. The bio is dropped here; name, photo and a
      tappable number are what this list is actually used for. */
   .founders-grid {
